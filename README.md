@@ -1,7 +1,7 @@
-# vim-filetype-geo — Syntax highlighting for TRUMPF ToPs GEO files
+# Syntax highlighting for TRUMPF ToPs GEO files
 
 VIM syntax highlighting, filetype detection, and optional folding for the
-TRUMPF ToPs GEO geometry file format (`*.geo`) format version 2.4.
+TRUMPF ToPs GEO geometry file format (`*.geo`) version 2.4.
 
 
 ## Features
