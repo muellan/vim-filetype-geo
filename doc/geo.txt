@@ -1,0 +1,82 @@
+*geo.txt*    Syntax highlighting for TRUMPF ToPs GEO files     *geo* *ft-geo*
+
+==============================================================================
+CONTENTS                                                       *geo-contents*
+
+    1. Introduction ......................... |geo-intro|
+    2. Filetype detection ................... |geo-detect|
+    3. Highlight groups ..................... |geo-groups|
+    4. Options .............................. |geo-options|
+    5. Folding .............................. |geo-folding|
+
+==============================================================================
+1. Introduction                                                   *geo-intro*
+
+This plugin provides syntax highlighting, filetype detection, and optional
+folding for the TRUMPF ToPs GEO geometry file format (*.geo), as documented
+in the TRUMPF specification "Schnittstelle ToPs GEO -- Format Version 2.4"
+(08.10.2012).
+
+==============================================================================
+2. Filetype detection                                            *geo-detect*
+
+The *.geo extension is also used by Gmsh and other tools, so detection
+sniffs the first five lines of the buffer for a line containing only
+"#~1" or "#~EOF" (the TRUMPF top-level / EOF markers) before assigning
+the 'geo' filetype. Files that don't match are left with whatever
+filetype other detection rules pick (often none, or 'conf').
+
+To skip the sniff and force the 'geo' filetype on every *.geo file:
+>
+    let g:geo_force_filetype = 1
+<
+==============================================================================
+3. Highlight groups                                              *geo-groups*
+
+All groups are created with `highlight default link` and inherit from a
+standard group, so they take colors from your active colorscheme.
+
+  Group                Default link    Matches~
+  geoBlockStart        PreProc         #~<digits> (e.g. #~1, #~33, #~331)
+  geoBlockEnd          PreProc         #~END, #~EOF, #~KONT_END, #~BIEG_END,
+                                       #~SUB_END, #~TTINFO_END,
+                                       #~ATTRIBUTE_END, #~BEND_ATTRIBUTE_END
+  geoTextInfoOpen      PreProc         #~TEXTINFO
+  geoTextInfoClose     PreProc         ###~TEXTINFO
+  geoSectionEnd        Special         ##~~
+  geoElementEnd        Special         |~
+  geoElementType       Type            P, PKT, LIN, CIR, ARC, CLIN, CCIR,
+                                       CHA, FIL, LED, QUAD, TXT, ATT, BATT
+  geoInfoKey           Identifier      Documented TEXTINFO keys
+  geoInfoKeyGeneric    Identifier      Any IDENT followed by '@'
+  geoInfoSep           Operator        The '@' separator
+  geoNumber            Number          Signed integer literals
+  geoFloat             Float           Floats / scientific notation
+
+To override:
+>
+    highlight geoElementType ctermfg=cyan cterm=bold
+<
+==============================================================================
+4. Options                                              *geo-options*
+
+                                                        *g:geo_force_filetype*
+g:geo_force_filetype    When 1, the 'geo' filetype is assigned to every
+                        *.geo file without sniffing the contents.
+                        Default: 0.
+
+                                                                *g:geo_fold*
+g:geo_fold              When 1, the buffer uses 'foldmethod' = "expr" with
+                        a folding rule keyed off block start/end markers.
+                        Default: 0.
+
+==============================================================================
+5. Folding                                                      *geo-folding*
+
+With |g:geo_fold| set, every #~<digits> marker and #~TEXTINFO opens a
+fold; every documented end marker (#~END, #~EOF, #~KONT_END, #~BIEG_END,
+#~SUB_END, #~TTINFO_END, #~ATTRIBUTE_END, #~BEND_ATTRIBUTE_END, and
+###~TEXTINFO) closes one. Folds are deliberately flat (single-level) to
+keep |zM| and |zR| predictable.
+
+ vim:tw=78:ts=8:ft=help:norl:
